@@ -75,6 +75,25 @@ main{display:flex;gap:18px;justify-content:center;align-items:flex-start;padding
 textarea#pgnout{width:100%;height:110px;display:none;margin-top:8px;background:#1d1c1a;color:var(--text);border:1px solid #3d3a36;border-radius:8px;font:12px monospace}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3a3733;padding:9px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}
 #toast.show{opacity:1}
+#drillcard{display:none}
+body.drill #drillcard{display:block}
+body.drill .nd,body.drill #evalbar{display:none}
+#drilltoggle{margin-left:auto;padding:5px 10px;font-size:13px}
+#dhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+#dline{font-weight:700;font-size:16px}
+#dprog{font-size:12px;color:var(--muted)}
+#dbar{height:6px;background:#403d39;border-radius:4px;margin:8px 0;overflow:hidden}
+#dbarfill{height:100%;background:var(--good);width:0;transition:width .3s}
+#dmsg{min-height:62px;font-size:15px;white-space:pre-line}
+#dmsg.ok{color:#9be29a} #dmsg.bad{color:#ff9a9a}
+#dplan{margin-top:6px;font-size:14px;color:#cfe9cf}
+.drow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.drow button{flex:1;white-space:nowrap}
+.hid{display:none!important}
+#boardwrap.flashok::after,#boardwrap.flashbad::after{content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;z-index:6;animation:dfl .75s ease-out forwards}
+#boardwrap.flashok::after{box-shadow:inset 0 0 0 6px rgba(108,195,107,.95),inset 0 0 70px rgba(108,195,107,.55)}
+#boardwrap.flashbad::after{box-shadow:inset 0 0 0 6px rgba(235,87,87,.95),inset 0 0 70px rgba(235,87,87,.5)}
+@keyframes dfl{from{opacity:1}to{opacity:0}}
 @media (max-width:860px){
  header{padding:8px 10px 6px}
  main{flex-direction:column;align-items:center;padding:0 8px 20px;gap:10px}
@@ -86,34 +105,42 @@ textarea#pgnout{width:100%;height:110px;display:none;margin-top:8px;background:#
 </style>
 </head>
 <body>
-<header><h1>♞ checkmate board</h1><span id="status">loading stockfish…</span></header>
+<header><h1>â™ž checkmate board</h1><span id="status">loading stockfishâ€¦</span><button id="drilltoggle" class="primary" title="practice the caro-kann">ðŸŽ¯ drill: caro-kann</button></header>
 <main>
  <div class="boardcol">
   <div id="evalbar" title="eval (white's view)"><div id="evalfill"></div><div id="evaltxt">0.0</div></div>
   <div id="boardwrap">
    <div id="board" aria-label="chess board"></div>
    <svg id="arrows" viewBox="0 0 800 800"></svg>
-   <div id="promo"><div class="box"><div style="font-size:13px;color:#ccc">promote to…</div><div class="opts" id="promoopts"></div></div></div>
+   <div id="promo"><div class="box"><div style="font-size:13px;color:#ccc">promote toâ€¦</div><div class="opts" id="promoopts"></div></div></div>
   </div>
  </div>
  <div class="side">
-  <div class="card" id="fb"><div id="fbhead"><span class="badge" id="fbbadge" style="display:none"></span><span id="fbtitle">make a move</span></div><div id="fbnote">every move you make gets checked by stockfish instantly.</div><div id="fbeval"></div></div>
-  <div class="card row" id="actions">
-   <button id="undo" title="take back">↶ undo</button>
-   <button id="hint" title="show the engine's best move">💡 hint</button>
-   <button id="flip" title="flip board">⇅ flip</button>
-   <button id="copy" title="copy PGN with feedback">📋 copy for checkmate</button>
+  <div class="card" id="drillcard">
+   <div id="dhead"><span id="dline">caro-kann drill</span><span id="dprog"></span></div>
+   <div id="dbar"><div id="dbarfill"></div></div>
+   <div id="dmsg"></div>
+   <div id="dplan" class="hid"></div>
+   <div class="drow" id="dmid"><button id="dshow">ðŸ’¡ show me the move</button><button id="dskip">â†» new line</button><button id="dexit">exit drill</button></div>
+   <div class="drow hid" id="dend"><button class="primary" id="dnext">next line â–¶</button><button id="dplay">play it out vs stockfish</button></div>
   </div>
-  <div class="card" id="summary"></div>
-  <div class="card"><div id="moves"></div>
+  <div class="card nd" id="fb"><div id="fbhead"><span class="badge" id="fbbadge" style="display:none"></span><span id="fbtitle">make a move</span></div><div id="fbnote">every move you make gets checked by stockfish instantly.</div><div id="fbeval"></div></div>
+  <div class="card row nd" id="actions">
+   <button id="undo" title="take back">â†¶ undo</button>
+   <button id="hint" title="show the engine's best move">ðŸ’¡ hint</button>
+   <button id="flip" title="flip board">â‡… flip</button>
+   <button id="copy" title="copy PGN with feedback">ðŸ“‹ copy for checkmate</button>
+  </div>
+  <div class="card nd" id="summary"></div>
+  <div class="card nd"><div id="moves"></div>
    <div class="legend"><span><i class="dc best"></i>best</span><span><i class="dc good"></i>good</span><span><i class="dc inaccuracy"></i>inaccuracy</span><span><i class="dc mistake"></i>mistake</span><span><i class="dc blunder"></i>blunder</span></div>
   </div>
   <div class="card">
    <div class="row">
-    <label>mode<select id="mode"><option value="play">play vs stockfish</option><option value="free">free (move both sides)</option></select></label>
-    <label>your color<select id="color"><option value="w">white</option><option value="b">black</option><option value="r">random</option></select></label>
+    <label>mode<select id="mode"><option value="play">play vs stockfish</option><option value="free">free (move both sides)</option><option value="drill">drill: caro-kann</option></select></label>
+    <label class="nd">your color<select id="color"><option value="w">white</option><option value="b">black</option><option value="r">random</option></select></label>
    </div>
-   <div class="row" style="margin-top:8px">
+   <div class="row nd" style="margin-top:8px">
     <label>stockfish strength (elo is a rough guess)<select id="skill"></select></label>
     <button class="primary" id="newgame">new game</button>
    </div>
@@ -340,19 +367,19 @@ function classify(rec,pre,post){
   if(missedMate && RANK[cls]<RANK.mistake) cls='mistake';
   if(intoMate && RANK[cls]<RANK.mistake && toCp(pre)>-500) cls='blunder';
   let reason;
-  if(mate) reason='checkmate! 🏆';
-  else if(cls==='best') reason=pick(['best move 👌','best move. engine approves.',"that's the move 👌"]);
+  if(mate) reason='checkmate! ðŸ†';
+  else if(cls==='best') reason=pick(['best move ðŸ‘Œ','best move. engine approves.',"that's the move ðŸ‘Œ"]);
   else if(cls==='good') reason=(drop>=4&&bestSan)? 'good. '+bestSan+' was a touch better' : 'good move';
   else {
     let r=null, inc=false;
-    if(intoMate){ const rs=post.bestmove? sanOf(rec.fenAfter,post.bestmove):''; r='that walks into mate in '+post.mate+(rs?' ('+rs+(post.mate>1?'…':'')+')':''); }
-    else if(missedMate){ r='you missed mate in '+pre.mate+': '+bestSan+(pre.mate>1?'…':''); inc=true; }
+    if(intoMate){ const rs=post.bestmove? sanOf(rec.fenAfter,post.bestmove):''; r='that walks into mate in '+post.mate+(rs?' ('+rs+(post.mate>1?'â€¦':'')+')':''); }
+    else if(missedMate){ r='you missed mate in '+pre.mate+': '+bestSan+(pre.mate>1?'â€¦':''); inc=true; }
     else {
       const h=hangReason(rec,post), m=missReason(rec,pre,bestSan);
-      if(h&&m){ r=h+' — '+m; inc=true; } else if(h) r=h; else if(m){ r=m; inc=true; }
+      if(h&&m){ r=h+' â€” '+m; inc=true; } else if(h) r=h; else if(m){ r=m; inc=true; }
     }
-    if(!r) r='eval went '+fmtW(pre,rec.fenBefore)+' → '+fmtW(post,rec.fenAfter);
-    if(!inc && bestSan) r+=' — best was '+bestSan;
+    if(!r) r='eval went '+fmtW(pre,rec.fenBefore)+' â†’ '+fmtW(post,rec.fenAfter);
+    if(!inc && bestSan) r+=' â€” best was '+bestSan;
     reason=r;
   }
   rec.cls=cls; rec.drop=drop; rec.best=bestSan; rec.reason=reason;
@@ -404,6 +431,7 @@ async function engineMove(){
   finally{ pending--; if(g===gen){ thinking=false; render(); } }
 }
 function canUserMove(){
+  if(D.active) return !D.done&&!D.busy&&chess.turn()==='b';
   if(chess.isGameOver()) return false;
   if(S.mode==='free') return true;
   return chess.turn()===S.userColor && !thinking;
@@ -429,6 +457,7 @@ async function tryMove(from,to){
   if(!ms.length){ toast('illegal move'); selected=null; render(); return; }
   let promotion;
   if(ms.some(m=>m.promotion)){ promotion=await askPromotion(chess.turn()); if(!promotion){ selected=null; render(); return; } }
+  if(D.active){ drillAttempt({from,to,promotion}); return; }
   applyMove({from,to,promotion},true);
 }
 function askPromotion(color){
@@ -472,7 +501,7 @@ function summaryHtml(){
   let head;
   if(S.mode==='play'){
     const won=(res==='1-0'&&S.userColor==='w')||(res==='0-1'&&S.userColor==='b');
-    head=res==='1/2-1/2'?'draw ('+endReason()+')':won?'you won by '+endReason()+' 🎉':'stockfish wins this one ('+endReason()+')';
+    head=res==='1/2-1/2'?'draw ('+endReason()+')':won?'you won by '+endReason()+' ðŸŽ‰':'stockfish wins this one ('+endReason()+')';
   } else head='game over: '+res+' ('+endReason()+')';
   const groups=S.mode==='free'?[['white','w'],['black','b']]:[['you',S.userColor]];
   let out='<h3>'+head+'</h3>';
@@ -482,9 +511,9 @@ function summaryHtml(){
     const done=rs.filter(r=>r.drop!=null);
     const acc=done.length? Math.round(done.reduce((a,r)=>a+moveAcc(r.drop),0)/done.length):null;
     const pend=rs.length-done.length;
-    out+='<div class="line"><b>'+label+':</b> '+pl(n('inaccuracy'),'inaccuracy','inaccuracies')+' · '+pl(n('mistake'),'mistake','mistakes')+' · '+pl(n('blunder'),'blunder','blunders')+(acc!=null?' · accuracy ~'+acc+'%':'')+(pend?' (checking '+pend+'…)':'')+'</div>';
+    out+='<div class="line"><b>'+label+':</b> '+pl(n('inaccuracy'),'inaccuracy','inaccuracies')+' Â· '+pl(n('mistake'),'mistake','mistakes')+' Â· '+pl(n('blunder'),'blunder','blunders')+(acc!=null?' Â· accuracy ~'+acc+'%':'')+(pend?' (checking '+pend+'â€¦)':'')+'</div>';
   }
-  out+='<div class="row"><button id="scopy">📋 copy game for checkmate</button><button class="primary" id="snew">new game</button></div>';
+  out+='<div class="row"><button id="scopy">ðŸ“‹ copy game for checkmate</button><button class="primary" id="snew">new game</button></div>';
   return out;
 }
 
@@ -515,16 +544,20 @@ function render(){
   }
   b.innerHTML=html;
   // hint arrow
-  let svg='<defs><marker id="ah" markerWidth="3" markerHeight="3" refX="1.2" refY="1.5" orient="auto"><path d="M0,0 L3,1.5 L0,3 z" fill="rgba(21,120,27,.9)"/></marker></defs>';
+  let svg='<defs><marker id="ah" markerWidth="3" markerHeight="3" refX="1.2" refY="1.5" orient="auto"><path d="M0,0 L3,1.5 L0,3 z" fill="rgba(21,120,27,.9)"/></marker><marker id="ahr" markerWidth="3" markerHeight="3" refX="1.2" refY="1.5" orient="auto"><path d="M0,0 L3,1.5 L0,3 z" fill="rgba(222,52,52,.95)"/></marker><marker id="ahg" markerWidth="3" markerHeight="3" refX="1.2" refY="1.5" orient="auto"><path d="M0,0 L3,1.5 L0,3 z" fill="rgba(34,160,48,.95)"/></marker></defs>';
   if(S.hint && curEval && curEval.fen===chess.fen() && curEval.r.bestmove && (S.mode==='free'||chess.turn()===S.userColor)){
     const [x1,y1]=sqCenter(curEval.r.bestmove.slice(0,2)), [x2,y2]=sqCenter(curEval.r.bestmove.slice(2,4));
     const L=Math.hypot(x2-x1,y2-y1), k=(L-30)/L;
     svg+='<line id="hintarrow" x1="'+x1+'" y1="'+y1+'" x2="'+(x1+(x2-x1)*k)+'" y2="'+(y1+(y2-y1)*k)+'" stroke="rgba(21,120,27,.75)" stroke-width="16" stroke-linecap="round" marker-end="url(#ah)"/>';
   }
+  if(D.active){
+    if(D.wrong) svg+=arrowSvg('redarrow',D.wrong.from,D.wrong.to,'rgba(222,52,52,.8)','ahr');
+    if(D.answer) svg+=arrowSvg('greenarrow',D.answer.from,D.answer.to,'rgba(34,160,48,.85)','ahg');
+  }
   $('arrows').innerHTML=svg;
   // eval bar
-  let pct=50, txt='…';
-  if(curEval&&curEval.fen===chess.fen()){ const w=whiteView(curEval.r,curEval.fen); pct=winPct(w.cp); txt=w.txt; if(chess.isGameOver()&&!chess.isCheckmate()) txt='½'; }
+  let pct=50, txt='â€¦';
+  if(curEval&&curEval.fen===chess.fen()){ const w=whiteView(curEval.r,curEval.fen); pct=winPct(w.cp); txt=w.txt; if(chess.isGameOver()&&!chess.isCheckmate()) txt='Â½'; }
   const fill=$('evalfill'), et=$('evaltxt'), flipped=S.orientation==='b';
   fill.style.height=pct+'%'; fill.style.top=flipped?'0':'auto'; fill.style.bottom=flipped?'auto':'0';
   const whiteSide=pct>=50, atBottom=whiteSide!==flipped;
@@ -534,7 +567,7 @@ function render(){
   records.forEach((rec,i)=>{
     const p=rec.fenBefore.split(' ');
     if(p[1]==='w') mh+='<div class="num">'+p[5]+'.</div>';
-    else if(i===0) mh+='<div class="num">'+p[5]+'.</div><div class="mv">…</div>';
+    else if(i===0) mh+='<div class="num">'+p[5]+'.</div><div class="mv">â€¦</div>';
     mh+='<div class="mv'+(i===feedbackIdx()?' cur':'')+'" data-i="'+i+'"><i class="dc '+(rec.byUser?(rec.cls||'pending'):'')+'"></i>'+rec.san+'</div>';
   });
   const mv=$('moves'); const atEnd=mv.scrollTop+mv.clientHeight>=mv.scrollHeight-30;
@@ -546,9 +579,11 @@ function render(){
   if(chess.isGameOver()){ sm.innerHTML=summaryHtml(); sm.classList.add('show'); $('scopy').onclick=copyPgn; $('snew').onclick=()=>newGame(); }
   else sm.classList.remove('show');
   const st=$('status');
-  if(engine.failed){ st.textContent="stockfish didn't load — needs internet the first time. reload to retry."; st.className='err'; }
-  else if(!engine.ok){ st.textContent='loading stockfish…'; st.className=''; }
-  else { st.className=''; st.textContent= (thinking?'stockfish is thinking…' : chess.isGameOver()?'game over' : S.mode==='free'?'free mode · stockfish ready':(chess.turn()===S.userColor?'your move':'stockfish to move'))+(engine.kind==='asm'?' · slow engine mode':''); }
+  if(D.active){ st.className=''; st.textContent='drill Â· caro-kann Â· you are black'; }
+  else if(engine.failed){ st.textContent="stockfish didn't load â€” needs internet the first time. reload to retry."; st.className='err'; }
+  else if(!engine.ok){ st.textContent='loading stockfishâ€¦'; st.className=''; }
+  else { st.className=''; st.textContent= (thinking?'stockfish is thinkingâ€¦' : chess.isGameOver()?'game over' : S.mode==='free'?'free mode Â· stockfish ready':(chess.turn()===S.userColor?'your move':'stockfish to move'))+(engine.kind==='asm'?' Â· slow engine mode':''); }
+  if(D.active) drillUI();
 }
 function feedbackIdx(){
   if(shownIdx!=null && records[shownIdx]) return shownIdx;
@@ -559,10 +594,10 @@ function renderFeedback(){
   const i=feedbackIdx(), rec=i==null?null:records[i];
   const badge=$('fbbadge'), title=$('fbtitle'), note=$('fbnote'), ev=$('fbeval');
   if(!rec){ badge.style.display='none'; title.textContent=S.mode==='play'&&S.userColor!==chess.turn()&&!records.length?'stockfish moves first':'make a move'; note.textContent='every move you make gets checked by stockfish instantly.'; ev.textContent=''; return; }
-  const p=rec.fenBefore.split(' '); const label=p[5]+(p[1]==='w'?'. ':'… ')+rec.san;
+  const p=rec.fenBefore.split(' '); const label=p[5]+(p[1]==='w'?'. ':'â€¦ ')+rec.san;
   badge.style.display='';
-  if(!rec.cls){ badge.className='badge'; badge.textContent='checking'; title.textContent=label; note.textContent='checking '+rec.san+'…'; ev.textContent=''; return; }
-  badge.className='badge '+rec.cls; badge.textContent=rec.cls; title.textContent=label; note.textContent=rec.reason; ev.textContent='eval '+rec.evalBefore+' → '+rec.evalAfter;
+  if(!rec.cls){ badge.className='badge'; badge.textContent='checking'; title.textContent=label; note.textContent='checking '+rec.san+'â€¦'; ev.textContent=''; return; }
+  badge.className='badge '+rec.cls; badge.textContent=rec.cls; title.textContent=label; note.textContent=rec.reason; ev.textContent='eval '+rec.evalBefore+' â†’ '+rec.evalAfter;
 }
 let toastT;
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
@@ -626,15 +661,140 @@ $('copy').onclick=copyPgn;
 $('newgame').onclick=()=>newGame();
 $('skill').onchange=()=>{ S.skill=+$('skill').value; save(); };
 $('mode').onchange=()=>{
+  const v=$('mode').value, wasDrill=D.active;
+  if(v==='drill'){ if(!wasDrill) enterDrill(); return; }
+  if(wasDrill){
+    leaveDrillState(); if(!load()) newGame();
+    S.mode=v; selected=null; if(v==='play') S.orientation=S.userColor;
+    $('color').value=S.userColor; $('skill').value=String(S.skill);
+    toast(v==='play'?'play mode: you are '+(S.userColor==='w'?'white':'black'):'free mode: move both sides');
+    save(); ensureFeedback(); afterChange(); return;
+  }
   S.mode=$('mode').value; selected=null;
   if(S.mode==='play'){ S.orientation=S.userColor; toast('play mode: you are '+(S.userColor==='w'?'white':'black')); if(!chess.isGameOver()&&chess.turn()!==S.userColor&&!thinking) engineMove(); }
   else { gen++; engine.cancelAll(); thinking=false; toast('free mode: move both sides'); }
   save(); render();
 };
 $('color').onchange=()=>toast('hit new game to switch colors');
+$('drilltoggle').onclick=()=>{ if(D.active){ $('mode').value=D.prev; $('mode').onchange(); } else { $('mode').value='drill'; $('mode').onchange(); } };
+
+// ---------- caro-kann drill ----------
+const DRILL=/*DRILL_DATA*/{"lines":[{"id":"adv-nf3","name":"advance: 4.Nf3","plan":"trade off white's d4 pawn, then pile up on d4 and e5. your light bishop stays outside the pawn chain.","n":8},{"id":"adv-nc3","name":"advance: 4.Nc3 and g4","plan":"g4 loosened white's kingside, so hit the center with ...c5 and use the open h-file after the trade.","n":9},{"id":"classical-nc3","name":"classical: 3.Nc3 (main line)","plan":"your bishops are safe and active, white's pieces are chasing. finish with ...Ngf6, ...Be7 and castle.","n":10},{"id":"classical-bc4","name":"classical: 6.Bc4 trick","plan":"e6 and ...Nf6 hit the bishop's diagonal, then ...Bd6 and castle. watch f7 while the bishop is on c4.","n":8},{"id":"classical-nd2","name":"classical: 3.Nd2","plan":"same setup as the main line: bishop out, tuck it on g6, trade it for the d3 bishop, then ...e6 and ...Ngf6.","n":10},{"id":"exchange-bd3","name":"exchange: 3.exd5 and Bd3","plan":"the pawn structure is symmetrical, so just develop everything and trade pieces. bishop out first, then e6.","n":8},{"id":"panov","name":"exchange: Panov 4.c4","plan":"you get an isolated-pawn-ish center. castle quickly, keep d5 protected and trade pieces.","n":9},{"id":"two-knights","name":"two knights: 2.Nc3 and 3.Nf3","plan":"trade your bishop for the knight, then build a solid center with ...e6 and ...Nf6. castle and play ...dxe4 when it helps.","n":7},{"id":"bc4-bb5","name":"2.Bc4: the bishop check","plan":"the early bishop just loses time. trade it off, develop with ...Ngf6, play ...e6 and you're comfortable.","n":7},{"id":"bc4-bb3","name":"2.Bc4: the bishop retreats","plan":"just develop and pin the f3 knight. their bishop on b3 is aimed at a pawn you already protect.","n":6},{"id":"qh5","name":"2.Qh5 early queen","plan":"a queen that comes out early is a target. kick it with ...Nf6, take the center, and develop.","n":6},{"id":"qf3","name":"2.Qf3 early queen","plan":"the queen on f3 gets in the way of its own knight. grab the pawn, trade pieces, develop and castle.","n":7},{"id":"nf3","name":"2.Nf3","plan":"you end up in a normal exchange-style position. develop with tempo, bishop to g4 before e6, castle.","n":7},{"id":"d3","name":"2.d3 (slow)","plan":"white didn't fight for the center, so take it. ...e5, develop, and castle with a comfy game.","n":6}],"root":{"c":[{"s":"e4","u":"e2e4","c":[{"s":"c6","u":"c7c6","w":"supports d5 so you can challenge the center next","k":["c7c5","e7e5","e7e6","d7d6"],"c":[{"s":"d4","u":"d2d4","c":[{"s":"d5","u":"d7d5","w":"hit the center now, your c6 pawn has its back","b":{"g7g5":"allows Bxg5, you lose a pawn"},"k":["a7a6","d7d6"],"c":[{"s":"e5","u":"e4e5","c":[{"s":"Bf5","u":"c8f5","w":"bishop out before e6 so it doesn't get locked in","b":{"g8f6":"allows exf6, you lose a knight","c8g4":"allows Qxg4, you lose a bishop","c8h3":"allows Nxh3, you lose a bishop","d8d6":"allows exd6 and white wins material"},"k":["c6c5","a7a6","c8d7"],"c":[{"s":"Nf3","u":"g1f3","c":[{"s":"e6","u":"e7e6","w":"bishop's already out, so e6 safely backs up d5","b":{"f5c2":"allows Qxc2 and white wins material","g8f6":"allows exf6 and white wins material","f5h3":"allows gxh3, you lose a bishop","f5d3":"allows Bxd3, you lose a bishop","d8d6":"allows exd6, you lose the queen"},"k":["a7a6","f5g4","h7h5"],"c":[{"s":"Be2","u":"f1e2","c":[{"s":"c5","u":"c6c5","w":"attack white's d4 pawn, the base of their chain","b":{"f5c2":"allows Qxc2 and white wins material","g8f6":"allows exf6 and white wins material","f5h3":"allows gxh3, you lose a bishop","f8c5":"allows dxc5, you lose a bishop","f8d6":"allows exd6 and white wins material","f5d3":"allows Bxd3, you lose a bishop","f8a3":"allows Nxa3, you lose a bishop","d8f6":"allows exf6, you lose the queen"},"k":["f5g6","g8e7","g8h6","a7a6"],"c":[{"s":"Be3","u":"c1e3","c":[{"s":"cxd4","u":"c5d4","w":"trade off the pawn that holds up e5","b":{"f5c2":"allows Qxc2, you lose two pawns","b8a6":"allows Bb5+, you lose a pawn","f5h3":"allows gxh3, you lose a bishop","g8f6":"allows exf6, you lose a knight","f8d6":"allows exd6, you lose a bishop","f5d3":"allows Bxd3, you lose a bishop","d8f6":"allows Bb5+, you lose the queen","d8d6":"allows exd6, you lose the queen"},"k":["b8d7","d8b6","g8e7","f5g4"],"c":[{"s":"Nxd4","u":"f3d4","c":[{"s":"Ne7","u":"g8e7","w":"develops toward c6, supports d5, blocks nothing","b":{"f5c2":"allows Qxc2 and white wins material","d8c7":"allows Nxf5, you lose a pawn","b8d7":"allows Nxf5, white gets a big edge (+2.75)","g8h6":"allows Bb5+, you lose a pawn","d8h4":"allows Bb5+, you lose a knight","d8e7":"allows Nxf5, white gets a big edge (+3.07)","d8c8":"allows Nxf5, you lose two pawns","d8b6":"allows Nxf5 and white wins material"},"c":[{"s":"Nd2","u":"b1d2","c":[{"s":"Nbc6","u":"b8c6","w":"pile up on the d4 knight","b":{"f5c2":"allows Qxc2 and white wins material","e7g6":"allows g4, white gets a big edge (+2.93)","d8c7":"allows Nb5, white gets a big edge (+3.31)","b8a6":"allows Bb5+, you lose a knight","f5h3":"allows gxh3 and white wins material","f5g4":"allows Bb5+, you lose a bishop","d8b6":"allows Nxf5, you lose a bishop","f5d3":"allows Bxd3, you lose a bishop"},"k":["a7a6","f5g6"],"L":"adv-nf3"}]}]}]}]}]}]}]}]}]},{"s":"Nc3","u":"b1c3","c":[{"s":"e6","u":"e7e6","w":"bishop's out, so e6 backs up d5 safely","b":{"f5c2":"allows Qxc2 and white wins material","f5e4":"allows Nxe4, you lose a pawn","g8f6":"allows exf6, you lose a knight","f5g4":"allows Qxg4, you lose a bishop","f5h3":"allows Nxh3, you lose a bishop","f5d3":"allows Bxd3, you lose a bishop","d8d6":"allows exd6, you lose the queen"},"c":[{"s":"g4","u":"g2g4","c":[{"s":"Bg6","u":"f5g6","w":"step back to safety instead of getting chased","b":{"f5c2":"allows Qxc2 and white wins material","f5g4":"allows Qxg4 and white wins material","g8h6":"allows Bxh6, you lose a knight","g8e7":"allows gxf5 and white wins material","d8b6":"allows gxf5 and white wins material","f8b4":"allows gxf5, you lose a bishop","f8c5":"allows gxf5, you lose a bishop","f5d3":"allows Qxd3, you lose a bishop"},"c":[{"s":"Nge2","u":"g1e2","c":[{"s":"c5","u":"c6c5","w":"white pushed g4, so strike the center now","b":{"g6c2":"allows Qxc2, you lose two pawns","g6e4":"allows Nxe4, you lose a pawn","f8c5":"allows dxc5, you lose a bishop","g8f6":"allows exf6 and white wins material","g6h5":"allows gxh5 and white wins material","f8a3":"allows bxa3, you lose a bishop","f8d6":"allows exd6, you lose a bishop","g6d3":"allows Qxd3, you lose a bishop"},"c":[{"s":"Nf4","u":"e2f4","c":[{"s":"cxd4","u":"c5d4","w":"grab the pawn, white's center is falling apart","b":{"g6c2":"allows Bb5+ and white wins material","d8h4":"allows Nb5, white gets a big edge (+1.06)","d8c7":"allows Nb5, white gets a big edge (+0.72)","d8c8":"allows dxc5, white gets a big edge (+0.72)","d8e7":"allows h4, white gets a big edge (+1.43)","g6e4":"allows Nxe4, white gets a big edge (+1.38)","b8a6":"allows Bb5+, white gets a big edge (+2.78)","g8f6":"allows exf6, you lose a knight"},"k":["b8c6"],"c":[{"s":"Nxg6","u":"f4g6","c":[{"s":"hxg6","u":"h7g6","w":"recapture toward the center and open the h-file","b":{"d4c3":"allows Nxh8, you lose two pawns","b8c6":"allows Nxh8, you lose two pawns","g8e7":"allows Nxh8, you lose two pawns","d8b6":"allows Bb5+ and white wins material","f8c5":"allows Bb5+ and white wins material","f8b4":"allows Bb5+ and white wins material","g8h6":"allows Bb5+, you lose two pawns","d8a5":"allows Bb5+, you lose two pawns"},"c":[{"s":"Qxd4","u":"d1d4","c":[{"s":"Nc6","u":"b8c6","w":"develop with tempo, the queen has to move","b":{"h8h2":"allows Bb5+, you lose a knight","h8h6":"allows Bb5+ and white wins material","b8a6":"allows Qa4+, white gets a big edge (+2.64)","f8c5":"allows Qxc5, you lose a bishop","g8f6":"allows exf6 and white wins material","f8a3":"allows Qa4+, you lose a bishop","h8h3":"allows Bxh3, you lose a rook","f8b4":"allows Qxb4, you lose a bishop"},"k":["a7a6"],"L":"adv-nc3"}]}]}]}]}]}]}]}]}]}]}]}]}]},{"s":"Nc3","u":"b1c3","c":[{"s":"dxe4","u":"d5e4","w":"take the pawn so their knight has to recapture","b":{"c8g4":"allows Qxg4, you lose a bishop","c8h3":"allows Nxh3, you lose a bishop","c8f5":"allows exf5, you lose a bishop","g7g5":"allows Bxg5, you lose a pawn","f7f6":"allows exd5, you lose a pawn","e8d7":"allows exd5, you lose a pawn","c6c5":"allows exd5, you lose a pawn"},"c":[{"s":"Nxe4","u":"c3e4","c":[{"s":"Bf5","u":"c8f5","w":"bishop out before e6, and it hits the knight","b":{"d8d4":"allows Qxd4, you lose a knight","c8h3":"allows Nxh3, you lose a bishop","c8g4":"allows Qxg4, you lose a bishop","d8d6":"allows Nxd6+ and white wins material","e8d7":"allows Nf3, white gets a big edge (+2.34)","g7g5":"allows Nxg5, you lose a pawn"},"k":["g8f6","b8d7","g7g6","h7h6"],"c":[{"s":"Ng3","u":"e4g3","c":[{"s":"Bg6","u":"f5g6","w":"tuck the bishop away from the knight's attack","b":{"f5c2":"allows Qxc2 and white wins material","d8d4":"allows Qxd4, you lose a bishop","f5e4":"allows Nxe4, you lose a bishop","f5g4":"allows Qxg4, you lose a bishop","d8d6":"allows Nxf5, you lose a bishop","f5d3":"allows Bxd3 and white wins material","f5h3":"allows Nxh3, you lose a bishop","g7g5":"allows Bxg5, you lose a pawn"},"c":[{"s":"h4","u":"h2h4","c":[{"s":"h6","u":"h7h6","w":"stops h5 from trapping your bishop","b":{"d8a5":"allows Bd2, white gets a big edge (+2.50)","g6c2":"allows Qxc2 and white wins material","d8d4":"allows Qxd4, you lose a bishop","d8d6":"allows h5, white gets a big edge (+2.63)","g6h5":"allows Nxh5, you lose a bishop","g6e4":"allows Nxe4, you lose a bishop","g6d3":"allows Qxd3, you lose a bishop","f7f5":"allows Bc4, white gets a big edge (+2.67)"},"c":[{"s":"Nf3","u":"g1f3","c":[{"s":"Nd7","u":"b8d7","w":"develops and avoids doubled pawns on f6","b":{"g6c2":"allows Qxc2 and white wins material","d8d4":"allows Qxd4, you lose a bishop","g6f5":"allows Nxf5, white gets a big edge (+2.34)","d8d7":"allows Ne5, white gets a big edge (+2.74)","d8d5":"allows Ne5, white gets a big edge (+3.01)","b8a6":"allows Ne5, white gets a big edge (+2.82)","d8c8":"allows Ne5, white gets a big edge (+3.34)","h8h7":"allows Ne5, white gets a big edge (+4.43)"},"k":["e7e6"],"c":[{"s":"h5","u":"h4h5","c":[{"s":"Bh7","u":"g6h7","w":"retreat to h7, the bishop stays alive and active","b":{"g6c2":"allows Qxc2 and white wins material","g6h5":"allows Nxh5 and white wins material","d8a5":"allows Bd2 and white wins material","d8c7":"allows hxg6, you lose a bishop","d8b6":"allows hxg6, you lose a bishop","g6e4":"allows Nxe4, you lose a bishop","g6d3":"allows Bxd3, you lose a bishop","d7e5":"allows hxg6 and white wins material"},"c":[{"s":"Bd3","u":"f1d3","c":[{"s":"Bxd3","u":"h7d3","w":"trade off their best attacking bishop","b":{"d7c5":"allows Bxh7, you lose a bishop","h7e4":"allows Nxe4, you lose a bishop","h7f5":"allows Nxf5, you lose a bishop","d7e5":"allows dxe5, you lose a knight","h7g6":"allows hxg6, you lose a bishop","g7g6":"allows hxg6, you lose a pawn","f7f5":"allows O-O, white gets a big edge (+3.72)","g7g5":"allows hxg6, you lose a pawn"},"k":["g8f6"],"c":[{"s":"Qxd3","u":"d1d3","c":[{"s":"e6","u":"e7e6","w":"now the center's solid and your dark bishop is free","b":{"d7c5":"allows dxc5 and white wins material","h8h7":"allows Qxh7, you lose a rook","d7e5":"allows Nxe5, you lose a knight","e7e5":"allows dxe5, you lose a pawn","g7g6":"allows hxg6, you lose two pawns","g7g5":"allows hxg6, you lose two pawns","f7f5":"allows Qxf5, you lose a pawn","f7f6":"walks into mate in 1"},"k":["g8f6","d8c7","a7a5"],"L":"classical-nc3"}]}]}]}]}]}]}]}]}]},{"s":"Bc4","u":"f1c4","c":[{"s":"e6","u":"e7e6","w":"bishop's safe on g6, so e6 hits the c4 bishop's diagonal","b":{"g6c2":"allows Qxc2 and white wins material","d8d4":"allows Qxd4, you lose the queen","g6f5":"allows Nxf5, white gets a big edge (+2.67)","g8h6":"allows h4, white gets a big edge (+2.25)","d8d5":"allows Bxd5 and white wins material","g6h5":"allows Nxh5, you lose a bishop","g6d3":"allows Qxd3, you lose a bishop","g6e4":"allows Nxe4, you lose a bishop"},"k":["b8d7","g8f6"],"c":[{"s":"N1e2","u":"g1e2","c":[{"s":"Nf6","u":"g8f6","w":"develop and cover the kingside","b":{"g6c2":"allows Qxc2 and white wins material","d8d4":"allows Nxd4, you lose the queen","g6f5":"allows Nxf5, white gets a big edge (+2.26)","f8c5":"allows dxc5, you lose a bishop","g6h5":"allows Nxh5, you lose a bishop","f8a3":"allows bxa3, you lose a bishop","d8d5":"allows Bxd5 and white wins material","g6e4":"allows Nxe4, you lose a bishop"},"k":["d8h4","b8d7"],"c":[{"s":"O-O","u":"e1g1","c":[{"s":"Bd6","u":"f8d6","w":"develop toward the kingside, castle next","b":{"g6c2":"allows Qxc2 and white wins material","d8d4":"allows Nxd4, you lose the queen","g6f5":"allows Nxf5, you lose a pawn","f8c5":"allows dxc5 and white wins material","f8a3":"allows bxa3 and white wins material","d8d5":"allows Bxd5 and white wins material","g6d3":"allows Bxd3, you lose a bishop","e8e7":"allows Nf4, white gets a big edge (+2.84)"},"k":["d8c7","c6c5","b8d7","a7a5"],"L":"classical-bc4"}]}]}]}]}]}]}]}]}]}]}]},{"s":"Nd2","u":"b1d2","c":[{"s":"dxe4","u":"d5e4","w":"take the pawn so their knight has to recapture","b":{"c8g4":"allows Qxg4, you lose two pawns","c8f5":"allows exf5, you lose a bishop","c8h3":"allows Nxh3, you lose a bishop"},"k":["d8c7","h7h6","a7a5"],"c":[{"s":"Nxe4","u":"d2e4","c":[{"s":"Bf5","u":"c8f5","w":"bishop out before e6, and it hits the knight","b":{"d8d4":"allows Qxd4, you lose a knight","c8h3":"allows Nxh3, you lose a bishop","c8g4":"allows Qxg4, you lose a bishop","d8d6":"allows Nxd6+ and white wins material","e8d7":"allows Nf3, white gets a big edge (+2.34)","g7g5":"allows Nxg5, you lose a pawn"},"k":["g8f6","b8d7","g7g6","h7h6"],"c":[{"s":"Ng3","u":"e4g3","c":[{"s":"Bg6","u":"f5g6","w":"tuck the bishop away from the knight's attack","b":{"f5c2":"allows Qxc2 and white wins material","d8d4":"allows Qxd4, you lose a bishop","f5e4":"allows Nxe4, you lose a bishop","f5g4":"allows Qxg4, you lose a bishop","d8d6":"allows Nxf5, you lose a bishop","f5d3":"allows Bxd3 and white wins material","f5h3":"allows Nxh3, you lose a bishop","g7g5":"allows Bxg5, you lose a pawn"},"c":[{"s":"Nf3","u":"g1f3","c":[{"s":"Nd7","u":"b8d7","w":"develops and avoids doubled pawns on f6","b":{"g6c2":"allows Qxc2 and white wins material","d8d4":"allows Qxd4 and white wins material","g6f5":"allows Nxf5, white gets a big edge (+2.26)","g6h5":"allows Nxh5, you lose a bishop","g6e4":"allows Nxe4, you lose a bishop","g6d3":"allows Bxd3, you lose a bishop","e7e5":"allows h4 and white wins material","b7b6":"allows h4, white gets a big edge (+2.68)"},"k":["e7e6","g8f6"],"c":[{"s":"h4","u":"h2h4","c":[{"s":"h6","u":"h7h6","w":"stops h5 from trapping your bishop","b":{"d8a5":"allows Bd2, white gets a big edge (+2.17)","g6c2":"allows Qxc2 and white wins material","a8c8":"allows h5, white gets a big edge (+2.52)","d8b6":"allows h5, white gets a big edge (+2.42)","d7b8":"allows h5, white gets a big edge (+2.87)","d8c7":"allows h5, white gets a big edge (+2.46)","a8b8":"allows h5, white gets a big edge (+2.93)","d7c5":"allows h5, you lose a knight"},"k":["h7h5"],"c":[{"s":"Bd3","u":"f1d3","c":[{"s":"Bxd3","u":"g6d3","w":"trade off their best attacking bishop","b":{"d8a5":"allows Bd2, white gets a big edge (+2.57)","d8c7":"allows Bxg6, white gets a big edge (+2.63)","g8f6":"allows Bxg6, white gets a big edge (+2.37)","d8b6":"allows Bxg6, you lose a pawn","d8c8":"allows Bxg6, white gets a big edge (+3.59)","a8c8":"allows Bxg6, white gets a big edge (+3.30)","d8b8":"allows Bxg6, white gets a big edge (+3.12)","a8b8":"allows Bxg6, white gets a big edge (+3.52)"},"c":[{"s":"Qxd3","u":"d1d3","c":[{"s":"e6","u":"e7e6","w":"now the center's solid and your dark bishop is free","b":{"d7c5":"allows dxc5, you lose a knight","h8h7":"allows Qxh7, you lose a rook","d7e5":"allows Nxe5, you lose a knight","e7e5":"allows O-O, white gets a big edge (+2.81)","g7g5":"allows hxg5, you lose a pawn","f7f5":"allows Qxf5, you lose a pawn","f7f6":"walks into mate in 1"},"k":["g8f6","d8c7"],"c":[{"s":"Bf4","u":"c1f4","c":[{"s":"Ngf6","u":"g8f6","w":"develop the last knight, then castle","b":{"d8h4":"allows Rxh4 and white wins material","a8b8":"allows Bxb8 and white wins material","d7c5":"allows dxc5 and white wins material","h8h7":"allows Qxh7, you lose a rook","f8d6":"allows Bxd6, you lose a bishop","f8c5":"allows dxc5 and white wins material","d7e5":"allows Bxe5, you lose a knight","f8a3":"allows Qxa3, you lose a bishop"},"k":["d8a5","f8e7","a7a5"],"L":"classical-nd2"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]},{"s":"exd5","u":"e4d5","c":[{"s":"cxd5","u":"c6d5","w":"recapture with the pawn, it keeps your center","b":{"b8a6":"allows dxc6, white gets a big edge (+2.30)","c8g4":"allows Qxg4 and white wins material","c8e6":"allows dxe6, you lose a bishop","c8h3":"allows Nxh3 and white wins material","f7f6":"allows dxc6, white gets a big edge (+2.44)","g7g5":"allows dxc6, you lose a pawn","f7f5":"allows dxc6, white gets a big edge (+2.26)","e8d7":"allows dxc6+, white gets a big edge (+3.04)"},"c":[{"s":"Bd3","u":"f1d3","c":[{"s":"Nc6","u":"b8c6","w":"develop and add pressure on d4","b":{"c8g4":"allows Qxg4, you lose a bishop","c8f5":"allows Bxf5, you lose a bishop","c8h3":"allows Nxh3, you lose a bishop","g7g5":"allows Bxg5, you lose a pawn","f7f6":"allows Qh5+, you lose two pawns"},"k":["g8f6","e7e6","a7a6"],"c":[{"s":"c3","u":"c2c3","c":[{"s":"Nf6","u":"g8f6","w":"develop and eye the e4 and d5 squares","b":{"c6d4":"allows cxd4 and white wins material","c8g4":"allows Qxg4, you lose a bishop","c6b4":"allows cxb4 and white wins material","c8f5":"allows Bxf5, you lose a bishop","c8h3":"allows Nxh3, you lose a bishop","c6e5":"allows dxe5, you lose a knight"},"k":["d8c7","e7e5","a7a6","e7e6"],"c":[{"s":"Bf4","u":"c1f4","c":[{"s":"Bg4","u":"c8g4","w":"bishop out before e6, and it hits the knight's square","b":{"c6d4":"allows cxd4 and white wins material","a8b8":"allows Bxb8 and white wins material","c8f5":"allows Bxf5, you lose a bishop","f6h5":"allows Qxh5, you lose a knight","c6b4":"allows cxb4, you lose a knight","c8h3":"allows Nxh3, you lose a bishop","c6e5":"allows dxe5, you lose a knight","d8d6":"allows Bxd6 and white wins material"},"k":["e7e6","a7a6","g7g6","d8b6"],"c":[{"s":"Qb3","u":"d1b3","c":[{"s":"Qd7","u":"d8d7","w":"guards b7 and keeps the queen connected","b":{"c6d4":"allows cxd4 and white wins material","g4h5":"allows Qxb7, you lose a pawn","c6b8":"allows Qxb7, you lose a pawn","c6b4":"allows cxb4, you lose a knight","g4d1":"allows Qxd1, you lose a bishop","g4f5":"allows Bxf5, you lose a bishop","g4f3":"allows Nxf3, you lose a pawn","g4e2":"allows Nxe2, you lose a bishop"},"k":["c6a5","d8b6","d8c8","e7e5"],"c":[{"s":"Nd2","u":"b1d2","c":[{"s":"e6","u":"e7e6","w":"now e6 is safe, your bishop's already out","b":{"c6d4":"allows cxd4 and white wins material","a8b8":"allows Bxb8 and white wins material","c6b4":"allows cxb4, you lose a knight","c6b8":"allows Bxb8, you lose a knight","g4d1":"allows Qxd1, you lose a bishop","g4h3":"allows Nxh3, you lose a bishop","g4e2":"allows Nxe2, you lose a bishop","g4f3":"allows Ngxf3, you lose a bishop"},"k":["f6h5","c6a5","g4h5","d7c8"],"L":"exchange-bd3"}]}]}]}]}]}]}]}]}]},{"s":"c4","u":"c2c4","c":[{"s":"Nf6","u":"g8f6","w":"develop and hit the center, c4 is their target","b":{"c8g4":"allows Qxg4, you lose a bishop","c8h3":"allows Nxh3, you lose a bishop","e8d7":"allows Qa4+, you lose a pawn"},"k":["e7e6","a7a6","g7g6","b8c6"],"c":[{"s":"Nc3","u":"b1c3","c":[{"s":"e6","u":"e7e6","w":"supports d5 while the c8 bishop waits","b":{"f6h5":"allows Qxh5, you lose a knight","c8h3":"allows Nxh3, you lose a bishop","g7g5":"allows Bxg5, you lose a pawn","e8d7":"allows Qa4+, you lose a knight"},"k":["g7g6","b8c6","a7a6","h7h6"],"c":[{"s":"Nf3","u":"g1f3","c":[{"s":"Be7","u":"f8e7","w":"develop and get ready to castle","b":{"f6h5":"allows cxd5, you lose a pawn","f8a3":"allows Qa4+, you lose a bishop","f8c5":"allows dxc5, you lose a bishop","e8e7":"allows Bg5, white gets a big edge (+2.31)","e8d7":"allows cxd5, white gets a big edge (+3.11)","g7g5":"allows Bxg5, you lose a pawn","e6e5":"allows dxe5, you lose two pawns"},"k":["f8b4","d5c4"],"c":[{"s":"cxd5","u":"c4d5","c":[{"s":"Nxd5","u":"f6d5","w":"recapture with the knight, it lands in the center","b":{"d8d5":"allows Nxd5 and white wins material","b8a6":"allows Bb5+, white gets a big edge (+2.52)","f6g4":"allows h3, white gets a big edge (+2.93)","h8f8":"allows Bb5+, white gets a big edge (+2.90)","b8d7":"allows dxe6, white gets a big edge (+2.79)","f6d7":"allows dxe6, white gets a big edge (+2.79)","h8g8":"allows Bb5+, white gets a big edge (+2.61)","e7f8":"allows Bb5+, white gets a big edge (+3.25)"},"k":["e6d5"],"c":[{"s":"Bd3","u":"f1d3","c":[{"s":"Nc6","u":"b8c6","w":"develop and pressure d4","b":{"e7a3":"allows Nxd5, you lose a knight","e7c5":"allows dxc5, you lose a bishop","d5f4":"allows Bxf4, you lose a knight","d5e3":"allows Bxe3, you lose a knight","e7g5":"allows Bxg5, you lose a bishop","e8d7":"allows Nxd5, white gets a big edge (+2.66)"},"k":["c8d7","e8g8","b7b6","d5f6"],"c":[{"s":"O-O","u":"e1g1","c":[{"s":"O-O","u":"e8g8","w":"king safe, now you're fully developed","b":{"c6d4":"allows Nxd4 and white wins material","e7a3":"allows Nxd5, you lose a knight","d5f4":"allows Bxf4, you lose a knight","e7c5":"allows dxc5, you lose a bishop","d5e3":"allows Bxe3, you lose a knight","e7g5":"allows Bxg5, you lose a bishop","c6e5":"allows Nxe5, you lose a knight"},"k":["d5f6","e7f6","c8d7","d8b6"],"L":"panov"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]},{"s":"Nc3","u":"b1c3","c":[{"s":"d5","u":"d7d5","w":"strike the center now, white left d4 alone","c":[{"s":"Nf3","u":"g1f3","c":[{"s":"Bg4","u":"c8g4","w":"bishop out before e6, and it pressures the f3 knight","b":{"c8f5":"allows exf5 and white wins material","c8h3":"allows gxh3, you lose a bishop","c6c5":"allows exd5, you lose a pawn","e8d7":"allows exd5, you lose a pawn"},"k":["d5e4","g8f6","g7g6"],"c":[{"s":"h3","u":"h2h3","c":[{"s":"Bxf3","u":"g4f3","w":"take it now so h3 doesn't gain a tempo","b":{"g4h3":"allows Rxh3 and white wins material","g8f6":"allows hxg4, you lose a bishop","g4f5":"allows exf5 and white wins material","b8d7":"allows hxg4, you lose a bishop","d8d7":"allows hxg4, you lose a bishop","d8d6":"allows hxg4, you lose a bishop","d8c7":"allows hxg4, you lose a bishop","g8h6":"allows hxg4, you lose a bishop"},"c":[{"s":"Qxf3","u":"d1f3","c":[{"s":"e6","u":"e7e6","w":"now e6 is safe, your bishop has done its job","b":{"b8a6":"allows Bxa6, you lose two pawns","h7h5":"allows exd5, you lose a pawn","h7h6":"allows exd5, you lose a pawn","a7a6":"allows exd5, you lose a pawn","c6c5":"allows exd5, you lose two pawns","f7f6":"allows exd5, you lose a pawn","f7f5":"allows exd5, you lose two pawns","g7g5":"allows exd5, you lose a pawn"},"k":["g8f6","d5e4"],"c":[{"s":"d4","u":"d2d4","c":[{"s":"Nf6","u":"g8f6","w":"develop and hit the e4 pawn","b":{"f8a3":"allows bxa3, you lose a bishop","f8c5":"allows dxc5, you lose a bishop","d8g5":"allows Bxg5, you lose the queen","e8e7":"allows Bg5+, white gets a big edge (+2.36)","c6c5":"allows exd5, you lose a pawn","e8d7":"allows Qxf7+, white gets a big edge (+3.17)"},"k":["d5e4","b8d7"],"c":[{"s":"Bd3","u":"f1d3","c":[{"s":"dxe4","u":"d5e4","w":"trade pawns and open the position for your pieces","b":{"f8d6":"allows e5 and white wins material","d8d6":"allows e5, you lose two pawns","f8c5":"allows dxc5, you lose two pawns","f8a3":"allows bxa3, you lose two pawns","f6h5":"allows Qxh5, you lose two pawns","f6g4":"allows hxg4, you lose a knight","e8e7":"allows e5, white gets a big edge (+2.65)","e6e5":"allows dxe5, you lose a pawn"},"L":"two-knights"}]}]}]}]}]}]}]}]}]}]}]},{"s":"Bc4","u":"f1c4","c":[{"s":"d5","u":"d7d5","w":"attack the bishop and take the center with tempo","k":["e7e6"],"c":[{"s":"exd5","u":"e4d5","c":[{"s":"cxd5","u":"c6d5","w":"recapture with the pawn, it keeps your center","b":{"d8d5":"allows Bxd5 and white wins material","b8a6":"allows dxc6, you lose a pawn","c8g4":"allows Qxg4 and white wins material","c8h3":"allows Nxh3 and white wins material","c8e6":"allows dxe6, you lose a bishop","g7g5":"allows Nc3, white gets a big edge (+1.65)","c6c5":"allows Nc3, white gets a big edge (+2.10)","f7f5":"allows dxc6, white gets a big edge (+2.15)"},"c":[{"s":"Bb5+","u":"c4b5","c":[{"s":"Bd7","u":"c8d7","w":"block with the bishop and offer a trade","b":{"d8d7":"allows Bxd7+ and white wins material"},"k":["b8c6"],"c":[{"s":"Bxd7+","u":"b5d7","c":[{"s":"Nxd7","u":"b8d7","w":"recapture with the knight, it develops for free","k":["d8d7"],"c":[{"s":"Nf3","u":"g1f3","c":[{"s":"Ngf6","u":"g8f6","w":"develop and eye the e4 square","b":{"d7e5":"allows Nxe5, you lose a rook"},"k":["a8c8","e7e6","d8c7","h7h6"],"c":[{"s":"d4","u":"d2d4","c":[{"s":"e6","u":"e7e6","w":"solid center, nothing hangs","b":{"d7c5":"allows dxc5 and white wins material","d7e5":"allows dxe5, you lose a knight","e7e5":"allows dxe5, you lose two pawns"},"k":["h7h6","d8c7","a7a6","a8c8"],"L":"bc4-bb5"}]}]}]}]}]}]}]},{"s":"Bb3","u":"c4b3","c":[{"s":"Nc6","u":"b8c6","w":"develop and ignore the bishop","b":{"c8g4":"allows Qxg4, you lose a pawn","c8h3":"allows Nxh3, you lose a bishop","e8d7":"allows Bxd5, you lose a pawn"},"k":["c8f5","g8f6","h7h6","e7e6"],"c":[{"s":"Nf3","u":"g1f3","c":[{"s":"Bg4","u":"c8g4","w":"bishop out before e6, and it pins the f3 knight","b":{"c8h3":"allows gxh3, you lose a bishop","c6d4":"allows Nxd4, you lose a knight","c6e5":"allows Nxe5, you lose a knight","e8d7":"allows Bxd5, you lose a pawn"},"k":["g8f6"],"c":[{"s":"O-O","u":"e1g1","c":[{"s":"e6","u":"e7e6","w":"solid, now your center is protected","b":{"g4d7":"allows Bxd5, you lose a pawn","g4h3":"allows gxh3, you lose a bishop","c6d4":"allows Nxd4, you lose a knight","c6e5":"allows Nxe5, you lose a knight","d5d4":"allows Bxf7+, you lose a pawn","e8d7":"allows Bxd5, you lose a pawn"},"k":["g8f6","a7a6","a8c8"],"L":"bc4-bb3"}]}]}]}]}]}]}]}]}]},{"s":"Qh5","u":"d1h5","c":[{"s":"Nf6","u":"g8f6","w":"kick the queen and develop at the same time","b":{"d8a5":"allows Qxa5, you lose the queen","g7g5":"allows Qxg5, you lose a pawn","e7e5":"allows Qxe5+, you lose a pawn"},"c":[{"s":"Qf3","u":"h5f3","c":[{"s":"e5","u":"e7e5","w":"grab the center while the queen is out of play","b":{"f6e4":"allows Qxe4 and white wins material","f6d5":"allows exd5, you lose a knight","f6g4":"allows Qxg4, you lose a knight","f6h5":"allows Qxh5, you lose a knight"},"c":[{"s":"Nc3","u":"b1c3","c":[{"s":"d5","u":"d7d5","w":"hit the center, white's pieces are in each other's way","b":{"f6e4":"allows Qxe4 and white wins material","f8a3":"allows bxa3, you lose a bishop","f6g4":"allows Qxg4, you lose a knight","f6d5":"allows exd5, you lose a knight","f6h5":"allows Qxh5, you lose a knight","e8e7":"allows d4, white gets a big edge (+0.66)"},"k":["f8e7","f8b4"],"c":[{"s":"exd5","u":"e4d5","c":[{"s":"cxd5","u":"c6d5","w":"recapture with the pawn, it keeps your center","b":{"d8d5":"allows Nxd5 and white wins material","f6g8":"allows Qe2, white gets a big edge (+1.17)","f6d7":"allows Bc4, white gets a big edge (+1.07)","f6g4":"allows Bc4, white gets a big edge (+1.06)","b8a6":"allows Bxa6, you lose a pawn","f8a3":"allows bxa3 and white wins material","f6h5":"allows Qxh5 and white wins material","f6e4":"allows Qxe4, you lose a knight"},"k":["f8d6"],"c":[{"s":"Bb5+","u":"f1b5","c":[{"s":"Nc6","u":"b8c6","w":"block the check and develop with pressure","b":{"f6d7":"allows Qxd5, you lose a pawn","d8d7":"allows Bxd7+, you lose a knight"},"L":"qh5"}]}]}]}]}]}]}]}]}]},{"s":"Qf3","u":"d1f3","c":[{"s":"d5","u":"d7d5","w":"take the center, the early queen doesn't scare you","b":{"f7f5":"allows exf5, you lose a pawn"},"k":["e7e5","c6c5"],"c":[{"s":"Nc3","u":"b1c3","c":[{"s":"dxe4","u":"d5e4","w":"grab the pawn, white has to recapture","b":{"c8g4":"allows Qxg4, you lose a bishop","c8f5":"allows exf5, you lose a bishop","c8h3":"allows Nxh3, you lose a bishop","e8d7":"allows Qxf7, you lose a pawn"},"k":["d5d4","e7e5","g7g6","c8e6"],"c":[{"s":"Nxe4","u":"c3e4","c":[{"s":"Nf6","u":"g8f6","w":"hit the knight and develop","b":{"d8d2":"allows Bxd2, you lose two pawns","c8f5":"allows Qxf5, you lose a bishop","c8g4":"allows Qxg4, you lose a bishop","c8h3":"allows Nxh3, you lose a bishop","d8d6":"allows Nxd6+ and white wins material","d8d3":"allows Bxd3, you lose the queen","g7g5":"allows Bc4, you lose a pawn","e8d7":"allows Bc4, white gets a big edge (+3.22)"},"k":["c8e6","b8d7","d8d5"],"c":[{"s":"Nxf6+","u":"e4f6","c":[{"s":"exf6","u":"e7f6","w":"recapture so your dark bishop opens up","k":["g7f6"],"c":[{"s":"Bd3","u":"f1d3","c":[{"s":"Bd6","u":"f8d6","w":"develop toward the kingside","b":{"d8d3":"allows Qxd3 and white wins material","f8a3":"allows bxa3, you lose a bishop","c8g4":"allows Qxg4, you lose a bishop","c8f5":"allows Bxf5, you lose a bishop","c8h3":"allows Nxh3, you lose a bishop"},"k":["b8d7","c8e6","f8e7","h7h5"],"c":[{"s":"Ne2","u":"g1e2","c":[{"s":"O-O","u":"e8g8","w":"king safe, now you're fully developed","b":{"d6h2":"allows Rxh2 and white wins material","b8a6":"allows Bxa6, you lose a rook","c8g4":"allows Qxg4, you lose a bishop","d6a3":"allows bxa3, you lose a bishop","c8h3":"allows Qxh3, you lose a bishop","c8f5":"allows Bxf5, you lose a bishop","d6g3":"allows hxg3, you lose a bishop","d6f4":"allows Nxf4, you lose a bishop"},"k":["b8d7","d8e7","h7h5","d8c7"],"L":"qf3"}]}]}]}]}]}]}]}]}]}]}]},{"s":"Nf3","u":"g1f3","c":[{"s":"d5","u":"d7d5","w":"take the center, same idea as always","c":[{"s":"exd5","u":"e4d5","c":[{"s":"cxd5","u":"c6d5","w":"recapture with the pawn, it keeps your center","b":{"b8a6":"allows dxc6, white gets a big edge (+2.37)","c8h3":"allows gxh3 and white wins material","c8e6":"allows dxe6, you lose a bishop","f7f5":"allows dxc6, you lose a pawn","c6c5":"allows Nc3, white gets a big edge (+2.18)","e8d7":"allows dxc6+, white gets a big edge (+3.00)"},"c":[{"s":"d4","u":"d2d4","c":[{"s":"Nc6","u":"b8c6","w":"develop and pressure d4","b":{"c8h3":"allows gxh3, you lose a bishop","g7g5":"allows Bb5+, you lose a pawn","e8d7":"allows Bb5+, you lose a knight"},"k":["g8f6","e7e6","a7a6","c8g4"],"c":[{"s":"c4","u":"c2c4","c":[{"s":"Nf6","u":"g8f6","w":"develop and hit the center","b":{"d8a5":"allows Bd2, you lose a pawn","c6d4":"allows Qxd4, you lose two pawns","g8h6":"allows cxd5, you lose a pawn","c8f5":"allows cxd5, you lose a pawn","d8d6":"allows cxd5, you lose a pawn","d8b6":"allows cxd5, you lose a pawn","d8d7":"allows cxd5, white gets a big edge (+3.26)","c6a5":"allows cxd5, white gets a big edge (+3.50)"},"c":[{"s":"Nc3","u":"b1c3","c":[{"s":"Bg4","u":"c8g4","w":"bishop out before e6, and it pins the f3 knight","b":{"c6d4":"allows Qxd4, you lose a knight","c8d7":"allows cxd5, white gets a big edge (+2.57)","d8b6":"allows cxd5, you lose a pawn","d8c7":"allows cxd5, you lose a pawn","f6d7":"allows cxd5, you lose a pawn","f6g4":"allows cxd5, you lose a pawn","f6h5":"allows cxd5, you lose a pawn","f6g8":"allows cxd5, you lose a pawn"},"k":["g7g6","a7a6"],"c":[{"s":"cxd5","u":"c4d5","c":[{"s":"Nxd5","u":"f6d5","w":"recapture and put a knight in the center","b":{"c6d4":"allows Qxd4, you lose a knight","d8d5":"allows Nxd5 and white wins material","c6b8":"allows Qa4+, white gets a big edge (+2.77)","c6a5":"allows Bb5+, white gets a big edge (+3.15)","d8c7":"allows dxc6, you lose a knight","d8a5":"allows dxc6, you lose a knight","c6b4":"allows Qa4+, you lose a knight","d8b6":"allows dxc6, you lose a knight"},"L":"nf3"}]}]}]}]}]}]}]}]}]}]}]},{"s":"d3","u":"d2d3","c":[{"s":"d5","u":"d7d5","w":"take the center, white's d3 is passive","b":{"g7g5":"allows Bxg5, you lose a pawn"},"k":["c6c5","d7d6","e7e5","g8f6"],"c":[{"s":"Nd2","u":"b1d2","c":[{"s":"e5","u":"e7e5","w":"white isn't fighting, so grab even more center","b":{"c8f5":"allows exf5 and white wins material","c8g4":"allows Qxg4, you lose a bishop","c8h3":"allows Nxh3, you lose a bishop"},"c":[{"s":"Ngf3","u":"g1f3","c":[{"s":"Bd6","u":"f8d6","w":"develop and protect the e5 pawn","b":{"c8h3":"allows gxh3, you lose a bishop","c8f5":"allows exf5, you lose a bishop","f8a3":"allows bxa3, you lose a bishop","d8h4":"allows Nxh4, you lose the queen","d8g5":"allows Nxg5, you lose the queen","d5d4":"allows Nxe5, you lose a pawn","e8e7":"allows Nxe5, you lose a pawn","e8d7":"allows Nxe5+, you lose a pawn"},"c":[{"s":"g3","u":"g2g3","c":[{"s":"Nf6","u":"g8f6","w":"develop, e5 stays protected","b":{"d6f8":"allows Nxe5, you lose a pawn","c8f5":"allows exf5 and white wins material","d6a3":"allows bxa3, you lose a bishop","c8h3":"allows Bxh3, you lose a bishop","d8h4":"allows gxh4, you lose the queen","d8g5":"allows Nxg5, you lose the queen","e8d7":"allows Bg2, white gets a big edge (+2.17)","c6c5":"allows exd5, you lose a pawn"},"k":["f7f5","c8g4","b8d7"],"c":[{"s":"Bg2","u":"f1g2","c":[{"s":"O-O","u":"e8g8","w":"king safe, you're fully developed","b":{"f6e4":"allows dxe4, you lose two pawns","d6f8":"allows Nxe5, you lose a pawn","f6h5":"allows Nxe5, you lose a pawn","d6a3":"allows bxa3, you lose a bishop","c8f5":"allows exf5, you lose a bishop","c8h3":"allows Bxh3, you lose a bishop","g7g5":"allows Nxg5, you lose a pawn","e8d7":"allows O-O, you lose a pawn"},"k":["d6c7","b8d7","d5e4"],"L":"d3"}]}]}]}]}]}]}]}]}]}]}]}]}}/*END_DRILL_DATA*/;
+const DKEY='checkmate-drill-v1', DAY=86400000, INTERVALS=[0,1,3,7,14,30].map(d=>d*DAY), MASTERED_BOX=2;
+const D={active:false,node:null,slips:0,mistakeNodes:new Set(),wrong:null,answer:null,done:false,busy:false,timer:null,lineId:null,msg:'',msgCls:'',prev:'play',snap:{},force:null,delay:650,finish:null};
+let dstore; try{ dstore=JSON.parse(localStorage.getItem(DKEY)||'null')||{}; }catch(e){ dstore={}; }
+dstore.lines=dstore.lines||{};
+function dsave(){ try{ localStorage.setItem(DKEY,JSON.stringify(dstore)); }catch(e){} }
+function indexTree(n){ n.lines=n.L?[n.L]:[]; for(const c of n.c||[]){ indexTree(c); n.lines.push(...c.lines); } }
+if(DRILL) indexTree(DRILL.root);
+const lineById=id=>DRILL.lines.find(l=>l.id===id);
+const isDue=id=>{ const s=dstore.lines[id]; return !s||s.due<=Date.now(); };
+const isMastered=id=>{ const s=dstore.lines[id]; return !!s&&s.box>=MASTERED_BOX; };
+function arrowSvg(id,from,to,col,mk){
+  const [x1,y1]=sqCenter(from), [x2,y2]=sqCenter(to), L=Math.hypot(x2-x1,y2-y1), k=(L-30)/L;
+  return '<line id="'+id+'" data-from="'+from+'" data-to="'+to+'" x1="'+x1+'" y1="'+y1+'" x2="'+(x1+(x2-x1)*k)+'" y2="'+(y1+(y2-y1)*k)+'" stroke="'+col+'" stroke-width="16" stroke-linecap="round" marker-end="url(#'+mk+')"/>';
+}
+function flash(kind){ const w=$('boardwrap'); w.classList.remove('flashok','flashbad'); void w.offsetWidth; w.classList.add(kind==='ok'?'flashok':'flashbad'); }
+function pickChild(node){
+  let ks=node.c; if(ks.length===1) return ks[0];
+  if(D.force){ const f=ks.filter(k=>k.lines.includes(D.force)); if(f.length) ks=f; }
+  const w=ks.map(k=>k.lines.reduce((a,id)=>a+(D.snap[id]?6:1),0)); let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<ks.length;i++){ r-=w[i]; if(r<=0) return ks[i]; }
+  return ks[ks.length-1];
+}
+function pushDrillRec(kid,fenBefore,m){ records.push({uci:kid.u,san:m.san,from:m.from,to:m.to,color:m.color,fenBefore,fenAfter:chess.fen(),byUser:false,cls:null,note:null}); selected=null; }
+function dWhiteMove(first){
+  D.busy=true; clearTimeout(D.timer);
+  D.timer=setTimeout(()=>{
+    if(!D.active) return;
+    const kid=pickChild(D.node), fb=chess.fen(), m=chess.move(uciObj(kid.u));
+    pushDrillRec(kid,fb,m); D.node=kid; D.busy=false;
+    render();
+  }, first?250:D.delay);
+}
+function startRun(){
+  clearTimeout(D.timer);
+  chess=new Chess(); startFen=chess.fen(); records=[]; selected=null; shownIdx=null;
+  D.snap={}; for(const l of DRILL.lines) D.snap[l.id]=isDue(l.id);
+  Object.assign(D,{node:DRILL.root,slips:0,mistakeNodes:new Set(),wrong:null,answer:null,done:false,busy:false,lineId:null,msg:'you are black. white moves first, then you answer.',msgCls:''});
+  S.orientation='b'; render(); dWhiteMove(true);
+}
+function markMistake(node){
+  if(D.mistakeNodes.has(node)) return; D.mistakeNodes.add(node);
+  for(const id of node.lines){ const s=dstore.lines[id]||{box:0,seen:0,clean:0}; s.box=0; s.due=Date.now(); dstore.lines[id]=s; }
+  dsave();
+}
+function drillAttempt(mv){
+  if(!D.active||D.done||D.busy||chess.turn()!=='b') return;
+  const kid=D.node.c[0], uci=mv.from+mv.to+(mv.promotion||'');
+  const legal=chess.moves({verbose:true}).find(m=>m.from===mv.from&&m.to===mv.to&&(m.promotion||'')===(mv.promotion||''));
+  if(!legal){ toast('illegal move'); selected=null; render(); return; }
+  if(uci===kid.u){
+    const fb=chess.fen(), m=chess.move(uciObj(uci)); pushDrillRec(kid,fb,m);
+    D.node=kid; D.wrong=null; D.answer=null; D.msg='âœ“ '+kid.s+' â€” '+kid.w; D.msgCls='ok'; flash('ok');
+    if(kid.L){ finishRun(kid.L); } else dWhiteMove(false);
+    render(); return;
+  }
+  D.slips++; markMistake(D.node);
+  D.wrong={from:mv.from,to:mv.to}; D.answer={from:kid.u.slice(0,2),to:kid.u.slice(2,4)};
+  let note=(kid.b&&kid.b[uci])||null;
+  if(!note && kid.k&&kid.k.includes(uci)) note="that's playable, but it's not what this line drills";
+  D.msg='âœ— '+legal.san+(note?': '+note:" isn't the move here")+'\nplay '+kid.s+': '+kid.w;
+  D.msgCls='bad'; selected=null; flash('bad'); render();
+}
+function showAnswer(){
+  if(!D.active||D.done||D.busy||chess.turn()!=='b') return;
+  const kid=D.node.c[0]; D.slips++; markMistake(D.node);
+  D.wrong=null; D.answer={from:kid.u.slice(0,2),to:kid.u.slice(2,4)}; D.msg='the move is '+kid.s+': '+kid.w; D.msgCls='bad'; render();
+}
+function finishRun(id){
+  D.done=true; D.lineId=id;
+  const s=dstore.lines[id]||{box:0,due:0,seen:0,clean:0}; s.seen=(s.seen||0)+1; let when='';
+  if(D.slips===0){
+    s.clean=(s.clean||0)+1;
+    if(D.snap[id]){ s.box=Math.min(5,(s.box||0)+1); s.due=Date.now()+INTERVALS[s.box]; const d=INTERVALS[s.box]/DAY; when=' next review in '+d+(d===1?' day':' days')+'.'; }
+    else when=' (not due yet, so your schedule stays the same)';
+  } else { s.box=0; s.due=Date.now(); when=' it will come back soon.'; }
+  dstore.lines[id]=s; dsave();
+  D.finish={clean:D.slips===0,slips:D.slips,when};
+  D.msg+='\n'+(D.slips===0?'ðŸŽ‰ clean run!':'line done with '+D.slips+(D.slips===1?' slip.':' slips.'))+when;
+}
+function drillUI(){
+  const total=DRILL.lines.length, mast=DRILL.lines.filter(l=>isMastered(l.id)).length, due=DRILL.lines.filter(l=>isDue(l.id)).length;
+  $('dprog').textContent='mastered '+mast+'/'+total+' Â· '+due+' due';
+  $('dbarfill').style.width=(100*mast/total)+'%';
+  let lbl='caro-kann Â· white picks the lineâ€¦';
+  if(D.node&&D.node.lines&&D.node.lines.length===1) lbl=lineById(D.node.lines[0]).name;
+  $('dline').textContent=lbl;
+  const m=$('dmsg'); m.textContent=D.msg; m.className=D.msgCls;
+  $('dmid').classList.toggle('hid',D.done); $('dend').classList.toggle('hid',!D.done);
+  const pl=$('dplan'); pl.classList.toggle('hid',!D.done);
+  if(D.done) pl.textContent='plan: '+lineById(D.lineId).plan;
+}
+function enterDrill(){
+  if(!DRILL){ toast('drill data missing'); $('mode').value=S.mode; return; }
+  resetFlows();
+  D.prev=S.mode==='free'?'free':'play';
+  D.active=true; S.mode='drill'; document.body.classList.add('drill'); $('mode').value='drill';
+  dstore.open=true; dsave(); startRun();
+}
+function leaveDrillState(){
+  clearTimeout(D.timer); D.active=false; D.busy=false; D.wrong=null; D.answer=null;
+  document.body.classList.remove('drill'); dstore.open=false; dsave();
+}
+$('dshow').onclick=showAnswer;
+$('dskip').onclick=()=>{ if(D.active) startRun(); };
+$('dnext').onclick=()=>{ if(D.active) startRun(); };
+$('dexit').onclick=()=>{ $('mode').value=D.prev; $('mode').onchange(); };
+$('dplay').onclick=()=>{
+  if(!D.active||!D.done) return;
+  const fen=chess.fen(); leaveDrillState();
+  $('mode').value='play'; $('color').value='b'; S.mode='play';
+  newGame(fen); toast('your turn as black vs stockfish');
+};
 
 // ---------- persistence ----------
-function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify({S, startFen, records: records.map(({_busy,...r})=>r)})); }catch(e){} }
+function save(){ if(S.mode==='drill') return; try{ localStorage.setItem(STORE_KEY, JSON.stringify({S, startFen, records: records.map(({_busy,...r})=>r)})); }catch(e){} }
 function load(){
   try{
     const d=JSON.parse(localStorage.getItem(STORE_KEY)||'null'); if(!d||!d.records) return false;
@@ -645,15 +805,21 @@ function load(){
 }
 
 // ---------- init ----------
-$('skill').innerHTML=ELO.map((e,i)=>'<option value="'+i+'">skill '+i+' · '+e+'</option>').join('');
+$('skill').innerHTML=ELO.map((e,i)=>'<option value="'+i+'">skill '+i+' Â· '+e+'</option>').join('');
 $('skill').value='3';
 const probe=new Image(); probe.onerror=()=>{ useGlyph=true; render(); }; probe.src=PIECE_BASE+'wN.svg';
 engine.readyP.then(()=>render(),()=>render());
-setTimeout(()=>{ if(!engine.ok&&!engine.failed){ const st=$('status'); st.textContent='still loading stockfish… (first load needs internet)'; } },15000);
+setTimeout(()=>{ if(!engine.ok&&!engine.failed){ const st=$('status'); st.textContent='still loading stockfishâ€¦ (first load needs internet)'; } },15000);
 window.cm={ get fen(){return chess.fen();}, get records(){return records;}, get state(){return S;}, get engineOk(){return engine.ok;}, get engineKind(){return engine.kind;},
   ready:()=>engine.readyP, idle: async()=>{ for(;;){ await new Promise(r=>setTimeout(r,120)); if(pending===0&&!engine.cur&&!engine.queue.length) return; } },
-  move:u=>applyMove(uciObj(u),true), loadFen:f=>newGame(f), pgn:()=>buildPgn(), lastPgn:null };
-if(load()){ $('mode').value=S.mode; $('color').value=S.userColor; $('skill').value=String(S.skill); ensureFeedback(); afterChange(); }
+  move:u=>applyMove(uciObj(u),true), loadFen:f=>newGame(f), pgn:()=>buildPgn(), lastPgn:null,
+  drill:{ get active(){return D.active;}, get busy(){return D.busy;}, get done(){return D.done;}, get slips(){return D.slips;}, get msg(){return D.msg;}, get lineId(){return D.lineId;},
+    get expected(){ return D.node&&D.node.c&&D.node.c[0]&&chess.turn()==='b'?D.node.c[0].u:null; }, get hints(){ const k=D.node&&D.node.c&&D.node.c[0]; return k?{b:k.b||{},k:k.k||[]}:null; }, get sr(){return dstore;}, get data(){return DRILL;},
+    set delay(v){D.delay=v;}, set force(v){D.force=v;}, start:()=>startRun() } };
+const hadGame=load();
+if(hadGame){ $('mode').value=S.mode; $('color').value=S.userColor; $('skill').value=String(S.skill); }
+if(dstore.open && DRILL){ if(!hadGame) newGame(); enterDrill(); }
+else if(hadGame){ ensureFeedback(); afterChange(); }
 else newGame();
 </script>
 </body>
