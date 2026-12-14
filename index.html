@@ -105,14 +105,14 @@ body.drill .nd,body.drill #evalbar{display:none}
 </style>
 </head>
 <body>
-<header><h1>â™ž checkmate board</h1><span id="status">loading stockfishâ€¦</span><button id="drilltoggle" class="primary" title="practice the caro-kann">ðŸŽ¯ drill: caro-kann</button></header>
+<header><h1>♞ checkmate board</h1><span id="status">loading stockfish…</span><button id="drilltoggle" class="primary" title="practice the caro-kann">🎯 drill: caro-kann</button></header>
 <main>
  <div class="boardcol">
   <div id="evalbar" title="eval (white's view)"><div id="evalfill"></div><div id="evaltxt">0.0</div></div>
   <div id="boardwrap">
    <div id="board" aria-label="chess board"></div>
    <svg id="arrows" viewBox="0 0 800 800"></svg>
-   <div id="promo"><div class="box"><div style="font-size:13px;color:#ccc">promote toâ€¦</div><div class="opts" id="promoopts"></div></div></div>
+   <div id="promo"><div class="box"><div style="font-size:13px;color:#ccc">promote to…</div><div class="opts" id="promoopts"></div></div></div>
   </div>
  </div>
  <div class="side">
@@ -121,15 +121,15 @@ body.drill .nd,body.drill #evalbar{display:none}
    <div id="dbar"><div id="dbarfill"></div></div>
    <div id="dmsg"></div>
    <div id="dplan" class="hid"></div>
-   <div class="drow" id="dmid"><button id="dshow">ðŸ’¡ show me the move</button><button id="dskip">â†» new line</button><button id="dexit">exit drill</button></div>
-   <div class="drow hid" id="dend"><button class="primary" id="dnext">next line â–¶</button><button id="dplay">play it out vs stockfish</button></div>
+   <div class="drow" id="dmid"><button id="dshow">💡 show me the move</button><button id="dskip">↻ new line</button><button id="dexit">exit drill</button></div>
+   <div class="drow hid" id="dend"><button class="primary" id="dnext">next line ▶</button><button id="dplay">play it out vs stockfish</button></div>
   </div>
   <div class="card nd" id="fb"><div id="fbhead"><span class="badge" id="fbbadge" style="display:none"></span><span id="fbtitle">make a move</span></div><div id="fbnote">every move you make gets checked by stockfish instantly.</div><div id="fbeval"></div></div>
   <div class="card row nd" id="actions">
-   <button id="undo" title="take back">â†¶ undo</button>
-   <button id="hint" title="show the engine's best move">ðŸ’¡ hint</button>
-   <button id="flip" title="flip board">â‡… flip</button>
-   <button id="copy" title="copy PGN with feedback">ðŸ“‹ copy for checkmate</button>
+   <button id="undo" title="take back">↶ undo</button>
+   <button id="hint" title="show the engine's best move">💡 hint</button>
+   <button id="flip" title="flip board">⇅ flip</button>
+   <button id="copy" title="copy PGN with feedback">📋 copy for checkmate</button>
   </div>
   <div class="card nd" id="summary"></div>
   <div class="card nd"><div id="moves"></div>
@@ -367,19 +367,19 @@ function classify(rec,pre,post){
   if(missedMate && RANK[cls]<RANK.mistake) cls='mistake';
   if(intoMate && RANK[cls]<RANK.mistake && toCp(pre)>-500) cls='blunder';
   let reason;
-  if(mate) reason='checkmate! ðŸ†';
-  else if(cls==='best') reason=pick(['best move ðŸ‘Œ','best move. engine approves.',"that's the move ðŸ‘Œ"]);
+  if(mate) reason='checkmate! 🏆';
+  else if(cls==='best') reason=pick(['best move 👌','best move. engine approves.',"that's the move 👌"]);
   else if(cls==='good') reason=(drop>=4&&bestSan)? 'good. '+bestSan+' was a touch better' : 'good move';
   else {
     let r=null, inc=false;
-    if(intoMate){ const rs=post.bestmove? sanOf(rec.fenAfter,post.bestmove):''; r='that walks into mate in '+post.mate+(rs?' ('+rs+(post.mate>1?'â€¦':'')+')':''); }
-    else if(missedMate){ r='you missed mate in '+pre.mate+': '+bestSan+(pre.mate>1?'â€¦':''); inc=true; }
+    if(intoMate){ const rs=post.bestmove? sanOf(rec.fenAfter,post.bestmove):''; r='that walks into mate in '+post.mate+(rs?' ('+rs+(post.mate>1?'…':'')+')':''); }
+    else if(missedMate){ r='you missed mate in '+pre.mate+': '+bestSan+(pre.mate>1?'…':''); inc=true; }
     else {
       const h=hangReason(rec,post), m=missReason(rec,pre,bestSan);
-      if(h&&m){ r=h+' â€” '+m; inc=true; } else if(h) r=h; else if(m){ r=m; inc=true; }
+      if(h&&m){ r=h+' — '+m; inc=true; } else if(h) r=h; else if(m){ r=m; inc=true; }
     }
-    if(!r) r='eval went '+fmtW(pre,rec.fenBefore)+' â†’ '+fmtW(post,rec.fenAfter);
-    if(!inc && bestSan) r+=' â€” best was '+bestSan;
+    if(!r) r='eval went '+fmtW(pre,rec.fenBefore)+' → '+fmtW(post,rec.fenAfter);
+    if(!inc && bestSan) r+=' — best was '+bestSan;
     reason=r;
   }
   rec.cls=cls; rec.drop=drop; rec.best=bestSan; rec.reason=reason;
@@ -501,7 +501,7 @@ function summaryHtml(){
   let head;
   if(S.mode==='play'){
     const won=(res==='1-0'&&S.userColor==='w')||(res==='0-1'&&S.userColor==='b');
-    head=res==='1/2-1/2'?'draw ('+endReason()+')':won?'you won by '+endReason()+' ðŸŽ‰':'stockfish wins this one ('+endReason()+')';
+    head=res==='1/2-1/2'?'draw ('+endReason()+')':won?'you won by '+endReason()+' 🎉':'stockfish wins this one ('+endReason()+')';
   } else head='game over: '+res+' ('+endReason()+')';
   const groups=S.mode==='free'?[['white','w'],['black','b']]:[['you',S.userColor]];
   let out='<h3>'+head+'</h3>';
@@ -511,9 +511,9 @@ function summaryHtml(){
     const done=rs.filter(r=>r.drop!=null);
     const acc=done.length? Math.round(done.reduce((a,r)=>a+moveAcc(r.drop),0)/done.length):null;
     const pend=rs.length-done.length;
-    out+='<div class="line"><b>'+label+':</b> '+pl(n('inaccuracy'),'inaccuracy','inaccuracies')+' Â· '+pl(n('mistake'),'mistake','mistakes')+' Â· '+pl(n('blunder'),'blunder','blunders')+(acc!=null?' Â· accuracy ~'+acc+'%':'')+(pend?' (checking '+pend+'â€¦)':'')+'</div>';
+    out+='<div class="line"><b>'+label+':</b> '+pl(n('inaccuracy'),'inaccuracy','inaccuracies')+' · '+pl(n('mistake'),'mistake','mistakes')+' · '+pl(n('blunder'),'blunder','blunders')+(acc!=null?' · accuracy ~'+acc+'%':'')+(pend?' (checking '+pend+'…)':'')+'</div>';
   }
-  out+='<div class="row"><button id="scopy">ðŸ“‹ copy game for checkmate</button><button class="primary" id="snew">new game</button></div>';
+  out+='<div class="row"><button id="scopy">📋 copy game for checkmate</button><button class="primary" id="snew">new game</button></div>';
   return out;
 }
 
@@ -556,8 +556,8 @@ function render(){
   }
   $('arrows').innerHTML=svg;
   // eval bar
-  let pct=50, txt='â€¦';
-  if(curEval&&curEval.fen===chess.fen()){ const w=whiteView(curEval.r,curEval.fen); pct=winPct(w.cp); txt=w.txt; if(chess.isGameOver()&&!chess.isCheckmate()) txt='Â½'; }
+  let pct=50, txt='…';
+  if(curEval&&curEval.fen===chess.fen()){ const w=whiteView(curEval.r,curEval.fen); pct=winPct(w.cp); txt=w.txt; if(chess.isGameOver()&&!chess.isCheckmate()) txt='½'; }
   const fill=$('evalfill'), et=$('evaltxt'), flipped=S.orientation==='b';
   fill.style.height=pct+'%'; fill.style.top=flipped?'0':'auto'; fill.style.bottom=flipped?'auto':'0';
   const whiteSide=pct>=50, atBottom=whiteSide!==flipped;
@@ -567,7 +567,7 @@ function render(){
   records.forEach((rec,i)=>{
     const p=rec.fenBefore.split(' ');
     if(p[1]==='w') mh+='<div class="num">'+p[5]+'.</div>';
-    else if(i===0) mh+='<div class="num">'+p[5]+'.</div><div class="mv">â€¦</div>';
+    else if(i===0) mh+='<div class="num">'+p[5]+'.</div><div class="mv">…</div>';
     mh+='<div class="mv'+(i===feedbackIdx()?' cur':'')+'" data-i="'+i+'"><i class="dc '+(rec.byUser?(rec.cls||'pending'):'')+'"></i>'+rec.san+'</div>';
   });
   const mv=$('moves'); const atEnd=mv.scrollTop+mv.clientHeight>=mv.scrollHeight-30;
@@ -579,10 +579,10 @@ function render(){
   if(chess.isGameOver()){ sm.innerHTML=summaryHtml(); sm.classList.add('show'); $('scopy').onclick=copyPgn; $('snew').onclick=()=>newGame(); }
   else sm.classList.remove('show');
   const st=$('status');
-  if(D.active){ st.className=''; st.textContent='drill Â· caro-kann Â· you are black'; }
-  else if(engine.failed){ st.textContent="stockfish didn't load â€” needs internet the first time. reload to retry."; st.className='err'; }
-  else if(!engine.ok){ st.textContent='loading stockfishâ€¦'; st.className=''; }
-  else { st.className=''; st.textContent= (thinking?'stockfish is thinkingâ€¦' : chess.isGameOver()?'game over' : S.mode==='free'?'free mode Â· stockfish ready':(chess.turn()===S.userColor?'your move':'stockfish to move'))+(engine.kind==='asm'?' Â· slow engine mode':''); }
+  if(D.active){ st.className=''; st.textContent='drill · caro-kann · you are black'; }
+  else if(engine.failed){ st.textContent="stockfish didn't load — needs internet the first time. reload to retry."; st.className='err'; }
+  else if(!engine.ok){ st.textContent='loading stockfish…'; st.className=''; }
+  else { st.className=''; st.textContent= (thinking?'stockfish is thinking…' : chess.isGameOver()?'game over' : S.mode==='free'?'free mode · stockfish ready':(chess.turn()===S.userColor?'your move':'stockfish to move'))+(engine.kind==='asm'?' · slow engine mode':''); }
   if(D.active) drillUI();
 }
 function feedbackIdx(){
@@ -594,10 +594,10 @@ function renderFeedback(){
   const i=feedbackIdx(), rec=i==null?null:records[i];
   const badge=$('fbbadge'), title=$('fbtitle'), note=$('fbnote'), ev=$('fbeval');
   if(!rec){ badge.style.display='none'; title.textContent=S.mode==='play'&&S.userColor!==chess.turn()&&!records.length?'stockfish moves first':'make a move'; note.textContent='every move you make gets checked by stockfish instantly.'; ev.textContent=''; return; }
-  const p=rec.fenBefore.split(' '); const label=p[5]+(p[1]==='w'?'. ':'â€¦ ')+rec.san;
+  const p=rec.fenBefore.split(' '); const label=p[5]+(p[1]==='w'?'. ':'… ')+rec.san;
   badge.style.display='';
-  if(!rec.cls){ badge.className='badge'; badge.textContent='checking'; title.textContent=label; note.textContent='checking '+rec.san+'â€¦'; ev.textContent=''; return; }
-  badge.className='badge '+rec.cls; badge.textContent=rec.cls; title.textContent=label; note.textContent=rec.reason; ev.textContent='eval '+rec.evalBefore+' â†’ '+rec.evalAfter;
+  if(!rec.cls){ badge.className='badge'; badge.textContent='checking'; title.textContent=label; note.textContent='checking '+rec.san+'…'; ev.textContent=''; return; }
+  badge.className='badge '+rec.cls; badge.textContent=rec.cls; title.textContent=label; note.textContent=rec.reason; ev.textContent='eval '+rec.evalBefore+' → '+rec.evalAfter;
 }
 let toastT;
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
@@ -731,7 +731,7 @@ function drillAttempt(mv){
   if(!legal){ toast('illegal move'); selected=null; render(); return; }
   if(uci===kid.u){
     const fb=chess.fen(), m=chess.move(uciObj(uci)); pushDrillRec(kid,fb,m);
-    D.node=kid; D.wrong=null; D.answer=null; D.msg='âœ“ '+kid.s+' â€” '+kid.w; D.msgCls='ok'; flash('ok');
+    D.node=kid; D.wrong=null; D.answer=null; D.msg='✓ '+kid.s+' — '+kid.w; D.msgCls='ok'; flash('ok');
     if(kid.L){ finishRun(kid.L); } else dWhiteMove(false);
     render(); return;
   }
@@ -739,7 +739,7 @@ function drillAttempt(mv){
   D.wrong={from:mv.from,to:mv.to}; D.answer={from:kid.u.slice(0,2),to:kid.u.slice(2,4)};
   let note=(kid.b&&kid.b[uci])||null;
   if(!note && kid.k&&kid.k.includes(uci)) note="that's playable, but it's not what this line drills";
-  D.msg='âœ— '+legal.san+(note?': '+note:" isn't the move here")+'\nplay '+kid.s+': '+kid.w;
+  D.msg='✗ '+legal.san+(note?': '+note:" isn't the move here")+'\nplay '+kid.s+': '+kid.w;
   D.msgCls='bad'; selected=null; flash('bad'); render();
 }
 function showAnswer(){
@@ -757,13 +757,13 @@ function finishRun(id){
   } else { s.box=0; s.due=Date.now(); when=' it will come back soon.'; }
   dstore.lines[id]=s; dsave();
   D.finish={clean:D.slips===0,slips:D.slips,when};
-  D.msg+='\n'+(D.slips===0?'ðŸŽ‰ clean run!':'line done with '+D.slips+(D.slips===1?' slip.':' slips.'))+when;
+  D.msg+='\n'+(D.slips===0?'🎉 clean run!':'line done with '+D.slips+(D.slips===1?' slip.':' slips.'))+when;
 }
 function drillUI(){
   const total=DRILL.lines.length, mast=DRILL.lines.filter(l=>isMastered(l.id)).length, due=DRILL.lines.filter(l=>isDue(l.id)).length;
-  $('dprog').textContent='mastered '+mast+'/'+total+' Â· '+due+' due';
+  $('dprog').textContent='mastered '+mast+'/'+total+' · '+due+' due';
   $('dbarfill').style.width=(100*mast/total)+'%';
-  let lbl='caro-kann Â· white picks the lineâ€¦';
+  let lbl='caro-kann · white picks the line…';
   if(D.node&&D.node.lines&&D.node.lines.length===1) lbl=lineById(D.node.lines[0]).name;
   $('dline').textContent=lbl;
   const m=$('dmsg'); m.textContent=D.msg; m.className=D.msgCls;
@@ -805,11 +805,11 @@ function load(){
 }
 
 // ---------- init ----------
-$('skill').innerHTML=ELO.map((e,i)=>'<option value="'+i+'">skill '+i+' Â· '+e+'</option>').join('');
+$('skill').innerHTML=ELO.map((e,i)=>'<option value="'+i+'">skill '+i+' · '+e+'</option>').join('');
 $('skill').value='3';
 const probe=new Image(); probe.onerror=()=>{ useGlyph=true; render(); }; probe.src=PIECE_BASE+'wN.svg';
 engine.readyP.then(()=>render(),()=>render());
-setTimeout(()=>{ if(!engine.ok&&!engine.failed){ const st=$('status'); st.textContent='still loading stockfishâ€¦ (first load needs internet)'; } },15000);
+setTimeout(()=>{ if(!engine.ok&&!engine.failed){ const st=$('status'); st.textContent='still loading stockfish… (first load needs internet)'; } },15000);
 window.cm={ get fen(){return chess.fen();}, get records(){return records;}, get state(){return S;}, get engineOk(){return engine.ok;}, get engineKind(){return engine.kind;},
   ready:()=>engine.readyP, idle: async()=>{ for(;;){ await new Promise(r=>setTimeout(r,120)); if(pending===0&&!engine.cur&&!engine.queue.length) return; } },
   move:u=>applyMove(uciObj(u),true), loadFen:f=>newGame(f), pgn:()=>buildPgn(), lastPgn:null,
